@@ -108,46 +108,17 @@ class Trainer:
                         'tasks': self.tasks_logits,
                         'top_k': self.top_k,
                         'prompt_param':[self.num_tasks,args.prompt_param],
-                        'pretrained_weight': args.pretrained_weight
+                        'pretrained_weight': args.pretrained_weight,
+                        'top_k_select': args.top_k_select,
+                        'n_sample_train': args.n_sample_train,
+                        'use_mean_during_inference': args.use_mean_during_inference,
+                        'alpha': args.alpha,
+                        'tau': args.tau,
+                        'snap_momentum': args.snap_momentum,
+                        'use_dist_kl': args.use_dist_kl,
+                        'dist_kl_coef': args.dist_kl_coef,
                         }
         
-        if hasattr(args, 'top_k_select'):
-            self.learner_config['top_k_select'] = args.top_k_select
-            self.learner_config['n_sample_train'] = args.n_sample_train
-            self.learner_config['use_mean_during_inference'] = args.use_mean_during_inference
-            self.learner_config['alpha'] = args.alpha
-            self.learner_config['margin'] = args.margin
-
-            self.learner_config['use_ranking'] = args.use_ranking
-            self.learner_config['ranking_coef'] = args.ranking_coef
-
-            self.learner_config['use_var_reg'] = args.use_var_reg
-            self.learner_config['var_reg_coef'] = args.var_reg_coef
-
-            self.learner_config['use_kl_to_standard_normal'] = args.use_kl_to_standard_normal
-            self.learner_config['kl_to_standard_normal_coef'] = args.kl_to_standard_normal_coef 
-
-            self.learner_config['use_kl_uniform'] = args.use_kl_uniform
-            self.learner_config['kl_uniform_coef'] = args.kl_uniform_coef
-
-            self.learner_config['use_diversity'] = args.use_diversity
-            self.learner_config['diversity_coef'] = args.diversity_coef
-
-            self.learner_config['use_attraction'] = args.use_attraction
-            self.learner_config['attraction_coef'] = args.attraction_coef
-
-            self.learner_config['use_dist_kl'] = args.use_dist_kl
-            self.learner_config['dist_kl_coef'] = args.dist_kl_coef
-
-            self.learner_config['use_dist_wasserstein'] = args.use_dist_wasserstein
-            self.learner_config['dist_wasserstein_coef'] = args.dist_wasserstein_coef
-
-
-            self.learner_config['threshold'] = args.threshold
-            self.learner_config['tau'] = args.tau
-            self.learner_config['snap_momentum'] = args.snap_momentum
-
-
         self.learner_type, self.learner_name = args.learner_type, args.learner_name
         self.learner = learners.__dict__[self.learner_type].__dict__[self.learner_name](self.learner_config)
 

@@ -53,44 +53,15 @@ def create_args():
                         help='ca_batch_size=ratio*batch_size')
     parser.add_argument('--pretrained_weight', type=str, default='sup1k', help='load pretrained weight')
 
-    parser.add_argument('--top_k_select', type=int, default=10, help='number of epochs for statistics replay')
-    parser.add_argument('--n_sample_train', type=int, default=60, help='number of epochs for statistics replay')
-    parser.add_argument('--use_mean_during_inference', default=False, action='store_true', help='number of epochs for statistics replay')
-    parser.add_argument('--alpha', type=float, default=10.0, help='number of epochs for statistics replay')
+    parser.add_argument('--top_k_select', type=int, default=10, help='number of prompt distributions used in the mixture')
+    parser.add_argument('--n_sample_train', type=int, default=60, help='number of prompts sampled from the mixture')
+    parser.add_argument('--use_mean_during_inference', default=False, action='store_true', help='use the mixture mean instead of sampling at inference')
+    parser.add_argument('--alpha', type=float, default=10.0, help='scale of the Mahalanobis distance for the mixture weights')
+    parser.add_argument('--tau', type=float, default=0.1, help='temperature for aggregating sampled prompts')
+    parser.add_argument('--snap_momentum', type=float, default=0.01, help='momentum for the prompt distribution snapshot')
+    parser.add_argument('--use_dist_kl', default=False, action='store_true', help='use the distribution regularization loss')
+    parser.add_argument('--dist_kl_coef', type=float, default=0.0, help='weight of the distribution regularization loss')
 
-
-    parser.add_argument('--margin', type=float, default=0.5, help='number of epochs for statistics replay')
-    parser.add_argument('--tau', type=float, default=0.1, help='tau')
-    parser.add_argument('--snap_momentum', type=float, default=0.01, help='snapshot momentum')
-
-
-    parser.add_argument('--use_ranking', default=False, action='store_true', help='Use Mahalanobis ranking loss')
-    parser.add_argument('--ranking_coef', type=float, default=0.0, help='number of epochs for statistics replay')
-
-    parser.add_argument('--use_kl_uniform', default=False, action='store_true', help='Use KL-to-uniform regularization')
-    parser.add_argument('--kl_uniform_coef', type=float, default=0.0)
-
-    parser.add_argument('--use_var_reg', default=False, action='store_true', help='Use std collapse regularization')
-    parser.add_argument('--var_reg_coef', type=float, default=0.0, help='number of epochs for statistics replay')
-
-    parser.add_argument('--use_kl_to_standard_normal', default=False, action='store_true', help='Use std collapse regularization')
-    parser.add_argument('--kl_to_standard_normal_coef', type=float, default=0.0, help='number of epochs for statistics replay')
-
-    parser.add_argument('--use_diversity', default=False, action='store_true')
-    parser.add_argument('--diversity_coef', type=float, default=0.0)
-
-    parser.add_argument('--use_attraction', default=False, action='store_true')
-    parser.add_argument('--attraction_coef', type=float, default=0.0)
-
-    parser.add_argument('--use_dist_kl', default=False, action='store_true')
-    parser.add_argument('--dist_kl_coef', type=float, default=0.0)
-
-    parser.add_argument('--use_dist_wasserstein', default=False, action='store_true')
-    parser.add_argument('--dist_wasserstein_coef', type=float, default=0.0)
-
-    parser.add_argument('--threshold', type=float, default=0.05, help='number of epochs for statistics replay')
-
-    
     parser.add_argument('--config', type=str, default="configs/config.yaml",
                          help="yaml experiment config input")
 
@@ -121,7 +92,7 @@ if __name__ == '__main__':
     torch.backends.cudnn.deterministic=True
 
     timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
-    param_str = f"gpu{args.gpuid}_topk{args.top_k_select}_sample{args.n_sample_train}_alpha{args.alpha}_margin{args.margin}_ranking{args.use_ranking}_rankingCoeff{args.ranking_coef}_seed{args.seeds}"
+    param_str = f"gpu{args.gpuid}_topk{args.top_k_select}_sample{args.n_sample_train}_alpha{args.alpha}_tau{args.tau}_snap{args.snap_momentum}_kl{args.dist_kl_coef}_seed{args.seeds}"
 
     args.log_dir = os.path.join(args.log_dir, f"{timestamp}_{param_str}")
 
