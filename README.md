@@ -11,6 +11,7 @@ This repository has been tested with the following libraries:
 * PyTorch = 2.1.2
 * torchvision = 0.16.2
 * timm = 0.9.12
+* scikit-learn = 1.3.2
 
 
 ## Getting started
