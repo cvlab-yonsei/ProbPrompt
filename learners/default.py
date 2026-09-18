@@ -284,10 +284,6 @@ class NormalNN(nn.Module):
     def pre_steps(self):
         pass
 
-def weight_reset(m):
-    if isinstance(m, nn.Conv2d) or isinstance(m, nn.Linear):
-        m.reset_parameters()
-
 def accumulate_acc(output, target, task, meter, topk):
     meter.update(accuracy(output, target, topk), len(target))
     return meter

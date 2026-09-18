@@ -23,8 +23,8 @@ def create_args():
                          help="The list of gpuid, ex:--gpuid 3 1. Negative value means cpu-only")
     parser.add_argument('--log_dir', type=str, default="outputs/out",
                          help="Save experiments results in dir for future plotting!")
-    parser.add_argument('--learner_type', type=str, default='default', help="The type (filename) of learner")
-    parser.add_argument('--learner_name', type=str, default='NormalNN', help="The class name of learner")
+    parser.add_argument('--learner_type', type=str, default='prompt', help="The type (filename) of learner")
+    parser.add_argument('--learner_name', type=str, default='ProbabilisticPrompt', help="The class name of learner")
     parser.add_argument('--debug_mode', type=int, default=0, metavar='N',
                         help="activate learner specific settings for debug_mode")
     parser.add_argument('--repeat', type=int, default=1, help="Repeat the experiment N times")
@@ -37,8 +37,8 @@ def create_args():
     parser.add_argument('--memory', type=int, default=0, help="size of memory for replay")
     parser.add_argument('--temp', type=float, default=2., dest='temp', help="temperature for distillation")
     parser.add_argument('--DW', default=False, action='store_true', help='dataset balancing')
-    parser.add_argument('--prompt_param', nargs="+", type=float, default=[1, 1, 1],
-                         help="e prompt pool size, e prompt length, g prompt length")
+    parser.add_argument('--prompt_param', nargs="+", type=float, default=[10, 8],
+                         help="number of prompt distributions, prompt length")
     
     parser.add_argument('--adaptive_pred', default=True, action='store_false', help='Disable ataptive prediction.')
     parser.add_argument('--n_centroids', type=int, default=1,

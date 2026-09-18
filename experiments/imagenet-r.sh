@@ -16,7 +16,7 @@ mkdir -p $OUTDIR_L
 # 5-task
 python -u run.py --config configs/imagenet-r_5task.yaml --gpuid $GPUID --repeat $REPEAT --overwrite $OVERWRITE \
     --learner_type prompt --learner_name ProbabilisticPrompt \
-    --prompt_param 10 8 1 --seeds 0 1 2 3 4 \
+    --prompt_param 10 8 --seeds 0 1 2 3 4 \
     --log_dir ${OUTDIR_S}/prob-prompt \
     --n_sample_train 30 --top_k_select 10 --alpha 0.9999 \
     --tau 0.9 --snap_momentum 0.99 \
@@ -26,7 +26,7 @@ python -u run.py --config configs/imagenet-r_5task.yaml --gpuid $GPUID --repeat 
 # 10-task
 python -u run.py --config configs/imagenet-r_10task.yaml --gpuid $GPUID --repeat $REPEAT --overwrite $OVERWRITE \
     --learner_type prompt --learner_name ProbabilisticPrompt \
-    --prompt_param 10 8 1 --seeds 0 1 2 3 4 \
+    --prompt_param 10 8 --seeds 0 1 2 3 4 \
     --log_dir ${OUTDIR}/prob-prompt \
     --n_sample_train 30 --top_k_select 10 --alpha 1.0 \
     --tau 0.9 --snap_momentum 0.9 \
@@ -36,7 +36,7 @@ python -u run.py --config configs/imagenet-r_10task.yaml --gpuid $GPUID --repeat
 # 20-task
 python -u run.py --config configs/imagenet-r_20task.yaml --gpuid $GPUID --repeat $REPEAT --overwrite $OVERWRITE \
     --learner_type prompt --learner_name ProbabilisticPrompt \
-    --prompt_param 10 8 1 --seeds 0 1 2 3 4 \
+    --prompt_param 10 8 --seeds 0 1 2 3 4 \
     --log_dir ${OUTDIR_L}/prob-prompt \
     --n_sample_train 30 --top_k_select 10 --alpha 0.999 \
     --tau 0.99 --snap_momentum 0.9 \
