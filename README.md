@@ -47,6 +47,13 @@ The structure should be organized as follows:
         └── train_test_split.txt
 ```
 
+### Pretrained backbone
+Download the [ViT-B/16 weights](https://huggingface.co/timm/vit_base_patch16_224.augreg2_in21k_ft_in1k) pretrained on ImageNet-21K and fine-tuned on ImageNet-1K, and place them in `pretrained/`:
+```bash
+mkdir -p pretrained
+wget https://huggingface.co/timm/vit_base_patch16_224.augreg2_in21k_ft_in1k/resolve/main/pytorch_model.bin -O pretrained/vit_base_patch16_224_augreg2_in21k_ft_in1k.bin
+```
+
 
 ### Training
 #### CIFAR-100
