@@ -421,3 +421,4 @@ class Trainer:
                 metric_logger.meters['Acc@5'].update(acc5.item(), n=inp.shape[0])
 
             print("Averaged stats:", metric_logger)
+

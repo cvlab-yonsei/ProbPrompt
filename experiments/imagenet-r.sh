@@ -42,3 +42,4 @@ python -u run.py --config configs/imagenet-r_20task.yaml --gpuid $GPUID --repeat
     --tau 0.99 --snap_momentum 0.9 \
     --use_mean_during_inference \
     --use_dist_kl --dist_kl_coef 0.000001
+

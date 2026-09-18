@@ -359,3 +359,4 @@ def jpg_image_to_array(image_path):
         im_arr = np.fromstring(image.tobytes(), dtype=np.uint8)
         im_arr = im_arr.reshape((image.size[1], image.size[0], 3))                                   
     return im_arr
+

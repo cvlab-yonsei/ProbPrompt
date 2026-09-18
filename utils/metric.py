@@ -68,3 +68,4 @@ class Timer(object):
         self.interval = time.time() - self.time
         self.time = time.time()
         return self.interval
+

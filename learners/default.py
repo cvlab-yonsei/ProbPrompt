@@ -291,3 +291,4 @@ def weight_reset(m):
 def accumulate_acc(output, target, task, meter, topk):
     meter.update(accuracy(output, target, topk), len(target))
     return meter
+

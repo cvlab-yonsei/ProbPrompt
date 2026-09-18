@@ -133,3 +133,4 @@ class CosineSchedulerIter(_LRSchedulerIter):
             return self.final_value
         else:
             return self.schedule[iter]
+

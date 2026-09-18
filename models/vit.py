@@ -331,3 +331,4 @@ def interpolate_pos_embed(pos_embed_checkpoint, visual_encoder):
         return new_pos_embed    
     else:
         return pos_embed_checkpoint
+

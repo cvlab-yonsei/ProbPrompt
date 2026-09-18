@@ -76,3 +76,4 @@ sh experiments/cub-200.sh
 
 ## References
 Our work is mainly built on [CODA-Prompt](https://github.com/GT-RIPL/CODA-Prompt) and [VQ-Prompt](https://github.com/jiaolifengmi/VQ-Prompt). Thanks to the authors!
+
