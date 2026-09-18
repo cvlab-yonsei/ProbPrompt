@@ -14,12 +14,11 @@ class Prompt(NormalNN):
 
     def update_model(self, inputs, targets):
 
-        logits, prompt_loss = self.model(inputs, train=True, cls_mean=self.cls_mean)
+        logits, prompt_loss = self.model(inputs, train=True)
         logits = logits[:,:self.valid_out_dim]
 
         logits[:,:self.last_valid_out_dim] = -float('inf')
-        dw_cls = self.dw_k[-1 * torch.ones(targets.size()).long()]
-        total_loss = self.criterion(logits, targets.long(), dw_cls)
+        total_loss = self.criterion(logits, targets.long())
 
         total_loss = total_loss + prompt_loss.sum()
 
@@ -66,6 +65,10 @@ class ProbabilisticPrompt(Prompt):
     def __init__(self, learner_config):
         super(ProbabilisticPrompt, self).__init__(learner_config)
 
+    def update_model(self, inputs, targets):
+        loss, logits = super(ProbabilisticPrompt, self).update_model(inputs, targets)
+        self.model.prompt.save_prompt_snapshot()
+        return loss, logits
 
     def create_model(self):
         cfg = self.config

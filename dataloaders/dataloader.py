@@ -61,31 +61,25 @@ class iDataset(data.Dataset):
                 self.targets = self.targets[:int(0.8*n_data)]
                 self.archive = []
                 for task in self.tasks:
-                    if True:
-                        locs = np.isin(self.targets, task).nonzero()[0]
-                        self.archive.append((self.data[locs].copy(), self.targets[locs].copy()))
+                    locs = np.isin(self.targets, task).nonzero()[0]
+                    self.archive.append((self.data[locs].copy(), self.targets[locs].copy()))
 
             else:
                 self.archive = []
                 for task in self.tasks:
-                    if True:
-                        locs = np.isin(self.targets, task).nonzero()[0]
-                        self.archive.append((self.data[locs].copy(), self.targets[locs].copy()))
+                    locs = np.isin(self.targets, task).nonzero()[0]
+                    self.archive.append((self.data[locs].copy(), self.targets[locs].copy()))
 
         else:
             self.archive = []
             for task in self.tasks:
-                if True:
-                    locs = np.isin(self.targets, task).nonzero()[0]
-                    self.archive.append((self.data[locs].copy(), self.targets[locs].copy()))
+                locs = np.isin(self.targets, task).nonzero()[0]
+                self.archive.append((self.data[locs].copy(), self.targets[locs].copy()))
 
             self.archive_cls = []
             for cls in range(self.num_classes):
                 locs = np.isin(self.targets, cls).nonzero()[0]
                 self.archive_cls.append((self.data[locs].copy(), self.targets[locs].copy()))
-
-        if self.train:
-            self.coreset = (np.zeros(0, dtype=self.data.dtype), np.zeros(0, dtype=self.targets.dtype))
 
     def __getitem__(self, index, simple = False):
         """
@@ -113,40 +107,7 @@ class iDataset(data.Dataset):
         self.t = t
 
     def load_class(self, cls):
-        self.data, self.targets = self.archive_cls[cls] 
-
-    def append_coreset(self, only=False, interp=False):
-        len_core = len(self.coreset[0])
-        if self.train and (len_core > 0):
-            if only:
-                self.data, self.targets = self.coreset
-            else:
-                len_data = len(self.data)
-                sample_ind = np.random.choice(len_core, len_data)
-                self.data = np.concatenate([self.data, self.coreset[0][sample_ind]], axis=0)
-                self.targets = np.concatenate([self.targets, self.coreset[1][sample_ind]], axis=0)
-
-    def update_coreset(self, coreset_size, seen):
-        num_data_per = coreset_size // len(seen)
-        remainder = coreset_size % len(seen)
-        data = []
-        targets = []
-        
-        state = np.random.get_state()
-        np.random.seed(self.seed)
-        for k in reversed(seen):
-            mapped_targets = [self.class_mapping[self.targets[i]] for i in range(len(self.targets))]
-            locs = (mapped_targets == k).nonzero()[0]
-            if (remainder > 0) and (len(locs) > num_data_per):
-                num_data_k = num_data_per + 1
-                remainder -= 1
-            else:
-                num_data_k = min(len(locs), num_data_per)
-            locs_chosen = locs[np.random.choice(len(locs), num_data_k, replace=False)]
-            data.append([self.data[loc] for loc in locs_chosen])
-            targets.append([self.targets[loc] for loc in locs_chosen])
-        self.coreset = (np.concatenate(list(reversed(data)), axis=0), np.concatenate(list(reversed(targets)), axis=0))
-        np.random.set_state(state)
+        self.data, self.targets = self.archive_cls[cls]
 
     def load(self):
         pass
@@ -356,7 +317,6 @@ def jpg_image_to_array(image_path):
     """
     with Image.open(image_path) as image:      
         image = image.convert('RGB')
-        im_arr = np.fromstring(image.tobytes(), dtype=np.uint8)
-        im_arr = im_arr.reshape((image.size[1], image.size[0], 3))                                   
+        im_arr = np.array(image)                                   
     return im_arr
 

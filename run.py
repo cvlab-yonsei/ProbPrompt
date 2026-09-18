@@ -10,8 +10,6 @@ import numpy as np
 import yaml
 import time, datetime
 import random
-import pandas as pd
-from openpyxl import load_workbook
 from trainer import Trainer
 
 
@@ -32,11 +30,6 @@ def create_args():
                          help="seed for each repeat round")
     parser.add_argument('--overwrite', type=int, default=0, metavar='N', help='Train regardless of whether saved model exists')
 
-    parser.add_argument('--oracle_flag', default=False, action='store_true', help='Upper bound for oracle')
-    parser.add_argument('--upper_bound_flag', default=False, action='store_true', help='Upper bound')
-    parser.add_argument('--memory', type=int, default=0, help="size of memory for replay")
-    parser.add_argument('--temp', type=float, default=2., dest='temp', help="temperature for distillation")
-    parser.add_argument('--DW', default=False, action='store_true', help='dataset balancing')
     parser.add_argument('--prompt_param', nargs="+", type=float, default=[10, 8],
                          help="number of prompt distributions, prompt length")
     
@@ -195,49 +188,3 @@ if __name__ == '__main__':
         print('FAA | mean:', avg_metrics['acc']['global'][-1,:r+1].mean(), 'std:', avg_metrics['acc']['global'][-1,:r+1].std())
         print('CAA | mean:', avg_metrics['acc']['global'].mean(0)[:r+1].mean(), 'std:', avg_metrics['acc']['global'].mean(0)[:r+1].std())
         print('FR | mean:', avg_metrics['fr']['global'][-1,:r+1].mean(), 'std:', avg_metrics['fr']['global'][-1,:r+1].std())
-
-    
-    file_path = 'results.xlsx'
-    content_dict = yaml.load(open(args.log_dir+'/args.yaml', 'r'), Loader=yaml.Loader)
-    content_dict['save_folder'] = args.log_dir.split('/')[-1]
-    content_dict['FAA_m'] = avg_metrics['acc']['global'][-1,:r+1].mean()
-    content_dict['FAA_s'] = avg_metrics['acc']['global'][-1,:r+1].std()
-    content_dict['CAA_m'] = avg_metrics['acc']['global'].mean(0)[:r+1].mean()
-    content_dict['CAA_s'] = avg_metrics['acc']['global'].mean(0)[:r+1].std()
-    content_dict['FR_m'] = avg_metrics['fr']['global'][-1,:r+1].mean()
-    content_dict['FR_s'] = avg_metrics['fr']['global'][-1,:r+1].std()
-
-    keys_list = list(content_dict.keys())
-    values_list = list(content_dict.values())
-
-    data_to_write = [keys_list, values_list]
-
-    if not os.path.isfile(file_path):
-        initial_data = data_to_write
-
-        with pd.ExcelWriter(file_path, engine='xlsxwriter') as writer:
-            df = pd.DataFrame(initial_data)
-            df.to_excel(writer, index=False, header=False)
-        print(f"New file '{file_path}' created with initial data.")
-
-    else:
-        workbook = load_workbook(filename=file_path)
-        worksheet = workbook.active
-
-        num_columns = worksheet.max_column
-        num_rows = worksheet.max_row
-        if len(data_to_write[0]) == num_columns:
-            data_to_write = data_to_write[1:]
-            print('Skip saving heads ...')
-        elif len(data_to_write[0]) > num_columns:
-            worksheet.insert_cols(num_columns + 1, len(data_to_write[0]) - num_columns)
-        
-        for row in data_to_write:
-            for idx, cell in enumerate(row):
-                if isinstance(cell, list):
-                    row[idx] = str(cell)
-            worksheet.append(row)
-
-        workbook.save(filename=file_path)
-        print(f"New experiment results added to '{file_path}'.")
-

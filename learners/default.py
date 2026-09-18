@@ -3,7 +3,6 @@ import torch
 import torch.nn as nn
 import models
 from utils.metric import accuracy, AverageMeter, Timer
-import numpy as np
 from utils.schedulers import CosineSchedule
 
 class NormalNN(nn.Module):
@@ -23,12 +22,7 @@ class NormalNN(nn.Module):
         self.tasks = learner_config['tasks']
         self.top_k = learner_config['top_k']
 
-        self.memory_size = self.config['memory']
         self.task_count = 0
-
-        self.dw = self.config['DW']
-        if self.memory_size <= 0:
-            self.dw = False
 
         self.criterion_fn = nn.CrossEntropyLoss(reduction='none')
         
@@ -50,7 +44,6 @@ class NormalNN(nn.Module):
         self.cls_mean = dict()
         self.cls_cov = dict()
 
-
     def learn_batch(self, train_loader, train_dataset, model_save_dir, val_loader=None):
         
         need_train = True
@@ -66,7 +59,6 @@ class NormalNN(nn.Module):
             self.init_optimizer()
         if need_train:
             
-            self.data_weighting(train_dataset)
             losses = AverageMeter()
             acc = AverageMeter()
             batch_time = AverageMeter()
@@ -83,12 +75,9 @@ class NormalNN(nn.Module):
                         if self.gpu:
                             x = x.cuda()
                             y = y.cuda()
-                        
 
                         loss, output= self.update_model(x, y)
                         self.scheduler.step()
-
-                        self.model.prompt.save_prompt_snapshot_momentum()
 
                         batch_time.update(batch_timer.toc())  
                         batch_timer.tic()
@@ -97,7 +86,6 @@ class NormalNN(nn.Module):
                         accumulate_acc(output, y, task, acc, topk=(self.top_k,))
                         losses.update(loss,  y.size(0)) 
                         batch_timer.tic()
-                    
 
                     self.log('Epoch:{epoch:.0f}/{total:.0f}'.format(epoch=self.epoch+1,total=self.config['schedule'][-1]))
                     self.log(' * Loss {loss.avg:.3f} | Train Acc {acc.avg:.3f}'.format(loss=losses,acc=acc))
@@ -105,7 +93,6 @@ class NormalNN(nn.Module):
                     losses = AverageMeter()
                     acc = AverageMeter()
 
-                    
             else:    
                 for epoch in range(self.config['schedule'][-1]):
                     self.epoch=epoch
@@ -122,8 +109,6 @@ class NormalNN(nn.Module):
                         
                         loss, output= self.update_model(x, y)
 
-                        self.model.prompt.save_prompt_snapshot_momentum()
-
                         batch_time.update(batch_timer.toc())  
                         batch_timer.tic()
                         
@@ -138,30 +123,26 @@ class NormalNN(nn.Module):
                     losses = AverageMeter()
                     acc = AverageMeter()
 
-
         self.model.eval()
 
         self.last_valid_out_dim = self.valid_out_dim
         self.first_task = False
 
         self.task_count += 1
-        if self.memory_size > 0:
-            train_dataset.update_coreset(self.memory_size, np.arange(self.last_valid_out_dim))
 
         try:
             return batch_time.avg, need_train
         except:
             return None, need_train
 
-    def criterion(self, logits, targets, data_weights):
-        loss_supervised = (self.criterion_fn(logits, targets.long()) * data_weights).mean()
-        return loss_supervised 
+    def criterion(self, logits, targets):
+        loss_supervised = self.criterion_fn(logits, targets.long()).mean()
+        return loss_supervised
 
-    def update_model(self, inputs, targets, target_scores = None, dw_force = None, kd_index = None):
-        
-        dw_cls = self.dw_k[-1 * torch.ones(targets.size()).long()]
+    def update_model(self, inputs, targets):
+
         logits = self.forward(inputs)
-        total_loss = self.criterion(logits, targets.long(), dw_cls)
+        total_loss = self.criterion(logits, targets.long())
 
         self.optimizer.zero_grad()
         total_loss.backward()
@@ -214,12 +195,6 @@ class NormalNN(nn.Module):
             self.log(' * Val Acc {acc.avg:.3f}, Total time {time:.2f}'
                     .format(acc=acc, time=batch_timer.toc()))
         return acc.avg
-
-
-    def data_weighting(self, dataset, num_seen=None):
-        self.dw_k = torch.tensor(np.ones(self.valid_out_dim + 1, dtype=np.float32))
-        if self.cuda:
-            self.dw_k = self.dw_k.cuda()
 
     def save_model(self, filename):
         model_state = self.model.state_dict()

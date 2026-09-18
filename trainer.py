@@ -40,10 +40,6 @@ class Trainer:
         else:
             raise ValueError('Dataset not implemented!')
 
-        if args.upper_bound_flag:
-            args.other_split_size = num_classes
-            args.first_split_size = num_classes
-
         class_order = np.arange(num_classes).tolist()
         class_order_logits = np.arange(num_classes).tolist()
         if self.seed > 0 and args.rand_split:
@@ -83,8 +79,6 @@ class Trainer:
                                 download_flag=False, transform=test_transform, 
                                 seed=self.seed, rand_split=args.rand_split, validation=args.validation)
 
-        self.oracle_flag = args.oracle_flag
-        self.add_dim = 0
 
         self.learner_config = {'num_classes': num_classes,
                         'lr': args.lr,
@@ -98,13 +92,9 @@ class Trainer:
                         'model_name': args.model_name,
                         'optimizer': args.optimizer,
                         'gpuid': args.gpuid,
-                        'memory': args.memory,
-                        'temp': args.temp,
                         'out_dim': num_classes,
                         'overwrite': args.overwrite == 1,
-                        'DW': args.DW,
                         'batch_size': args.batch_size,
-                        'upper_bound_flag': args.upper_bound_flag,
                         'tasks': self.tasks_logits,
                         'top_k': self.top_k,
                         'prompt_param':[self.num_tasks,args.prompt_param],
@@ -157,19 +147,11 @@ class Trainer:
             print('======================', train_name, '=======================')
 
             task = self.tasks_logits[i]
-            if self.oracle_flag:
-                self.train_dataset.load_dataset(i, train=False)
-                self.learner = learners.__dict__[self.learner_type].__dict__[self.learner_name](self.learner_config)
-                self.add_dim += len(task)
-            else:
-                self.train_dataset.load_dataset(i, train=True)
-                self.add_dim = len(task)
+            self.train_dataset.load_dataset(i, train=True)
 
             self.learner.model.task_id = i
 
-            self.learner.add_valid_output_dim(self.add_dim)
-
-            self.train_dataset.append_coreset(only=False)
+            self.learner.add_valid_output_dim(len(task))
 
             train_loader = DataLoader(self.train_dataset, batch_size=self.batch_size, shuffle=True, drop_last=True, num_workers=int(self.workers))
 
