@@ -1,0 +1,7 @@
+results/
+__pycache__/
+*.pyc
+*.pth
+*.pt
+# the repository root ignores every "data" directory; keep ours (class list and the nas4cl.data package)
+!data/
