@@ -2,6 +2,7 @@ from nas4cl.models.backbone import build_resnet18, freeze_backbone, backbone_bn_
 from nas4cl.models.cosine_head import CosineLinear, IncrementalCosineHead, masked_cross_entropy
 from nas4cl.models.locon import LoConExpert
 from nas4cl.models.router import GapNoisyTopKRouter
+from nas4cl.models.moe_locon import MoLCEConv2d, replace_with_molce
 
 __all__ = [
     "build_resnet18",
@@ -12,4 +13,6 @@ __all__ = [
     "masked_cross_entropy",
     "LoConExpert",
     "GapNoisyTopKRouter",
+    "MoLCEConv2d",
+    "replace_with_molce",
 ]
