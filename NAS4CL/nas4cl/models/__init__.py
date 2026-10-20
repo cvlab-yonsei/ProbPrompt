@@ -3,6 +3,7 @@ from nas4cl.models.cosine_head import CosineLinear, IncrementalCosineHead, maske
 from nas4cl.models.locon import LoConExpert
 from nas4cl.models.router import GapNoisyTopKRouter
 from nas4cl.models.moe_locon import MoLCEConv2d, replace_with_molce
+from nas4cl.models.molce_net import MolceNet, SITE_PRESETS, resolve_sites
 
 __all__ = [
     "build_resnet18",
@@ -15,4 +16,7 @@ __all__ = [
     "GapNoisyTopKRouter",
     "MoLCEConv2d",
     "replace_with_molce",
+    "MolceNet",
+    "SITE_PRESETS",
+    "resolve_sites",
 ]
