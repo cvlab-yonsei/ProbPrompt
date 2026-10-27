@@ -1,0 +1,17 @@
+# Track A: stronger base-50 recipe — RandAugment + mixup + 300 epochs.
+# Goal: raise the frozen-feature ceiling (100-way probe 63.9 -> 70+).
+# NOTE: train_base.py always trains ALL parameters from random init.
+exp_name: base50_strong
+seed: 0
+cil:
+  num_base: 50
+  epochs_base: 300
+data:
+  batch_size: 256
+  workers: 8
+  strong_aug: true
+optim:
+  lr: 0.2            # linear-scaled for 2-GPU DDP (bs 256x2)
+  warmup_epochs: 10
+  label_smoothing: 0.1
+  mixup_alpha: 0.2
