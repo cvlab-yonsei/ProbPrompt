@@ -1,0 +1,10 @@
+{"step": 1, "winner": {"num_experts": 2, "rank": 4, "routing": "soft", "dual_view": false, "expert_lr": 0.05, "epochs": 10}}
+{"step": 2, "winner": {"num_experts": 3, "rank": 8, "routing": "newest", "dual_view": false, "expert_lr": 0.005, "epochs": 40}}
+{"step": 3, "winner": {"num_experts": 2, "rank": 2, "routing": "hard", "dual_view": false, "expert_lr": 0.005, "epochs": 20}}
+{"step": 4, "winner": {"num_experts": 4, "rank": 4, "routing": "newest", "dual_view": false, "expert_lr": 0.05, "epochs": 10}}
+{"step": 5, "winner": {"num_experts": 1, "rank": 8, "routing": "soft", "dual_view": false, "expert_lr": 0.005, "epochs": 10}}
+{"step": 6, "winner": {"num_experts": 3, "rank": 4, "routing": "soft", "dual_view": false, "expert_lr": 0.005, "epochs": 40}}
+{"step": 7, "winner": {"num_experts": 3, "rank": 4, "routing": "newest", "dual_view": false, "expert_lr": 0.005, "epochs": 40}}
+{"step": 8, "winner": {"num_experts": 1, "rank": 2, "routing": "soft", "dual_view": false, "expert_lr": 0.005, "epochs": 20}}
+{"step": 9, "winner": {"num_experts": 4, "rank": 4, "routing": "soft", "dual_view": false, "expert_lr": 0.005, "epochs": 40}}
+{"step": 10, "winner": {"num_experts": 3, "rank": 2, "routing": "soft", "dual_view": false, "expert_lr": 0.005, "epochs": 40}}

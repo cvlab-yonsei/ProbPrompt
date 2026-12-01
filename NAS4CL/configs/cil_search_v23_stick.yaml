@@ -1,0 +1,48 @@
+# Final setting: LoCon structure search per task (TAS-LoRA-style supernet + evolutionary search) with
+# class distribution expert selection (ProbPrompt-style relevance score in x^0.25 space, a1=4, a2=2),
+# class distributions in every LoCon expert space with sequential task decision (tau 0.3, beta 0.5),
+# fused 0.5 with the bypass scores.
+exp_name: cil_search_v23_stick
+seed: 0
+cil:
+  feature_replay: true
+  replay_ratio: 1.0
+  cov_shrinkage: 0.25
+  replay_transform: tukey
+  tukey_lambda: 0.25
+model:
+  strategy: molce
+  base_ckpt: results/base50_strong/seed{seed}/ckpt/best.pth
+  bn_affine_trainable: false
+molce:
+  sites: layer34
+  top_k: 2
+  alpha: 16.0
+  new_expert_bias: 3.0
+  router_lr: 1.0e-2
+  head_lr: 1.0e-2
+  step_router: stick
+  stick_tau: 0.3
+  stick_beta: 0.5
+  fecam_a1: 4.0
+  fecam_a2: 2.0
+  fuse_weight: 0.5
+  fuse_tau: 1.0
+search:
+  population: 24
+  rounds: 3
+  children_per_round: 16
+  parents: 6
+  alpha_param_penalty: 0.005
+  gpus: "0,1,2,3"
+  routings: "hard"
+  candidate_timeout_min: 60
+  bank_size: 4
+  max_rank: 8
+  supernet_epochs: 40
+  snapshot_epochs: "40"
+  supernet_lrs: "0.01"
+  mask_keep_prob: 0.85
+  v1_winners_path: configs/anchors/v1_winners.jsonl
+optim:
+  warmup_epochs: 2
