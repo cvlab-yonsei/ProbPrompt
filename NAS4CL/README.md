@@ -10,6 +10,8 @@ distributions. It extends two works of our lab to class-incremental learning:
 
 ## Overview
 
+![overview](assets/overview.png)
+
 For every new task t (5 classes), with the ResNet-18 backbone trained on the 50 base classes kept frozen:
 
 1. **Structure search (TAS-LoRA style).** We search the LoCon structure of task t: the subset of the last 10 conv
@@ -22,6 +24,8 @@ For every new task t (5 classes), with the ResNet-18 backbone trained on the 50 
 
 ### Supernet-based structure search
 
+![search](assets/search.png)
+
 - **Supernet training.** All candidates share the weights of one Mixture of LoCon supernet (10 layers, rank 8,
   4 experts), trained for 40 epochs on task t. Each iteration samples one subnet and trains only that part; a rank-r
   subnet uses the first r rank components (AutoFormer-style weight entanglement). As in TAS-LoRA, a router conditioned
@@ -32,6 +36,8 @@ For every new task t (5 classes), with the ResNet-18 backbone trained on the 50 
   crossover (72 evaluations per task). The candidate with the highest score becomes e_t.
 
 ### Expert selection with class distributions
+
+![inference](assets/inference.png)
 
 At test time the task of an input is unknown. A learned router tends to select the most recent expert, so we select
 the expert with class distributions instead, following the relevance score of ProbPrompt:
@@ -70,3 +76,50 @@ python scripts/run_cil_search_v2.py --config configs/cil_search_v23_stick.yaml s
 Results are written to `results/<exp_name>/seed<seed>/`. `scripts/eval_candidate_v2.py` is the worker that the
 search launches for each candidate. `configs/anchors/v1_winners.jsonl` holds per-task structures from an earlier
 search, which seed the initial population.
+
+## Results
+
+ImageNet-100, ResNet-18, 50 base classes followed by 10 tasks of 5 classes. Mean acc. is the top-1 accuracy over
+all seen classes averaged over the 11 stages (task 0 included); no task id is given at test time. All methods start
+from the same base network.
+
+| Method | Type | Storage | # Params | Mean acc. (%) |
+|---|---|---|---|---|
+| Joint learning (upper bound) | - | all data | - | 86.54 |
+| Naive fine-tuning | - | none | 0 | 14.13 |
+| MoE-Adapters4CL (CVPR'24) + LoCon | Expansion | none | 3.65M | 58.53 |
+| DER (CVPR'21) | Expansion | 2,000 images | 112.3M | 66.19 |
+| SLCA (ICCV'23) | Feature replay | 2,000 features | 0 | 70.31 |
+| IDER (ICLR'26) | Exemplar-based | 2,000 images | 0 | 72.59 |
+| FeCAM (NeurIPS'23) | Exemplar-free | class statistics | 0 | 80.55 |
+| Ours (router) | Expansion + Search | - | 1.04M | 76.57 |
+| **Ours (class distribution)** | Expansion + Search | class statistics | 0.36M | **81.90** |
+
+Selected structure per task (accuracy on the classes of the new task):
+
+| Task | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| New-task acc., no LoCon | 76.4 | 76.8 | 73.6 | 76.8 | 74.0 | 77.2 | 65.2 | 59.6 | 71.2 | 65.6 |
+| New-task acc., searched LoCon | 84.4 | 80.8 | 76.0 | 87.6 | 76.4 | 79.2 | 70.0 | 62.0 | 72.0 | 67.6 |
+| # layers (of 10) | 8 | 7 | 6 | 6 | 4 | 4 | 9 | 5 | 6 | 6 |
+| Rank | 2 | 2 | 4 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| # experts | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| Cumulative params (K) | 55 | 91 | 152 | 178 | 195 | 222 | 277 | 302 | 332 | 358 |
+
+Expert selection, with the LoCon experts fixed and only the selection changed (measured on a separately searched
+network, hence 81.85 instead of 81.90):
+
+| Expert selection | Mean acc. (%) | Last acc. (%) |
+|---|---|---|
+| Router (class probabilities of the classifier head summed per task) | 76.14 | 65.72 |
+| One distribution per task (full covariance) | 60.22 | 43.74 |
+| Class distribution, diagonal covariance (as in ProbPrompt) | 71.01 | 58.34 |
+| Class distribution, full covariance + square-root transform | 78.10 | 68.70 |
+| Class distribution, full covariance + power transform (x^0.25) | 81.07 | 72.62 |
+| + distributions in every LoCon space, sequential task decision | **81.85** | **74.08** |
+
+## Acknowledgements
+
+This work was supported by the SW StarLab program of IITP. The structure search builds on TAS-LoRA, and the expert
+selection builds on ProbPrompt. LoCon follows LyCORIS (ICLR 2024), and the Mixture of LoCon baseline follows
+MoE-Adapters4CL (CVPR 2024).
