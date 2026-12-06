@@ -1,16 +1,6 @@
 # NAS4CL: Network Architecture Search for Class-Incremental Learning
 
-This directory contains the code of NAS4CL, developed in the SW StarLab project
-("차세대 자동화 인공지능 플랫폼 구축을 위한 핵심 원천 기술 및 통합 기술 솔루션 개발").
-When new classes arrive, NAS4CL searches, for every task, where to attach LoCon modules to a frozen network and how
-large they should be (layer positions and rank), and selects the LoCon expert of each input with class
-distributions. It extends two works of our lab to class-incremental learning:
-**TAS-LoRA** (CVPR 2026) for the supernet-based structure search, and
-**ProbPrompt** (ECCV 2026, this repository) for the relevance score between a query feature and distributions.
-
 ## Overview
-
-![overview](assets/overview.png)
 
 For every new task t (5 classes), with the ResNet-18 backbone trained on the 50 base classes kept frozen:
 
@@ -24,8 +14,6 @@ For every new task t (5 classes), with the ResNet-18 backbone trained on the 50 
 
 ### Supernet-based structure search
 
-![search](assets/search.png)
-
 - **Supernet training.** All candidates share the weights of one Mixture of LoCon supernet (10 layers, rank 8,
   4 experts), trained for 40 epochs on task t. Each iteration samples one subnet and trains only that part; a rank-r
   subnet uses the first r rank components (AutoFormer-style weight entanglement). As in TAS-LoRA, a router conditioned
@@ -36,8 +24,6 @@ For every new task t (5 classes), with the ResNet-18 backbone trained on the 50 
   crossover (72 evaluations per task). The candidate with the highest score becomes e_t.
 
 ### Expert selection with class distributions
-
-![inference](assets/inference.png)
 
 At test time the task of an input is unknown. A learned router tends to select the most recent expert, so we select
 the expert with class distributions instead, following the relevance score of ProbPrompt:
@@ -117,9 +103,3 @@ network, hence 81.85 instead of 81.90):
 | Class distribution, full covariance + square-root transform | 78.10 | 68.70 |
 | Class distribution, full covariance + power transform (x^0.25) | 81.07 | 72.62 |
 | + distributions in every LoCon space, sequential task decision | **81.85** | **74.08** |
-
-## Acknowledgements
-
-This work was supported by the SW StarLab program of IITP. The structure search builds on TAS-LoRA, and the expert
-selection builds on ProbPrompt. LoCon follows LyCORIS (ICLR 2024), and the Mixture of LoCon baseline follows
-MoE-Adapters4CL (CVPR 2024).
